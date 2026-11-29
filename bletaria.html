@@ -133,6 +133,10 @@ body{background:var(--bg2);font-family:-apple-system,BlinkMacSystemFont,'Segoe U
 .entry-text{font-size:14px;color:var(--text1);line-height:1.6}
 .btn-del{background:none;border:none;color:var(--text3);cursor:pointer;padding:3px;font-size:17px;line-height:1}
 .btn-del:active{color:var(--red)}
+.btn-edit{background:none;border:none;color:var(--text3);cursor:pointer;padding:3px;font-size:17px;line-height:1}
+.btn-edit:active{color:var(--amber)}
+.modal-actions{display:flex;gap:8px;margin-top:6px}
+.modal-actions .btn-action{flex:1;justify-content:center;padding:13px 16px;font-size:15px}
 .empty{text-align:center;padding:40px 16px;color:var(--text2)}
 .empty i{font-size:44px;display:block;margin:0 auto 12px;color:var(--border2)}
 
@@ -428,6 +432,18 @@ body{background:var(--bg2);font-family:-apple-system,BlinkMacSystemFont,'Segoe U
   </div>
 </div>
 
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal" onclick="if(event.target===this)closeEdit()">
+  <div class="modal">
+    <div class="modal-title"><span id="edit-title">Korrigjo shënimin</span><button class="modal-close" onclick="closeEdit()"><i class="ti ti-x"></i></button></div>
+    <div id="edit-body"></div>
+    <div class="modal-actions">
+      <button class="btn-action btn-secondary" onclick="closeEdit()">Anulo</button>
+      <button class="btn-action btn-primary" onclick="saveEdit()"><i class="ti ti-device-floppy"></i>Ruaj ndryshimet</button>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast" id="toast"><i class="ti ti-check" id="toast-icon"></i><span id="toast-msg"></span></div>
 
@@ -640,10 +656,84 @@ function renderView(n){
       else if(e.cat==='ushqim')content=`<strong>${e.type}</strong>${e.sasia?' · '+e.sasia+' kg/l':''}${e.note?'<br><span style="color:var(--text2)">'+esc(e.note)+'</span>':''}`;
       else if(e.cat==='mbreteresha')content=`<strong>${e.gjendje}</strong>${e.raca?'<br>'+e.raca:''}${e.viti?'<br>'+e.viti+' · '+qdot(e.viti):''}${e.note?'<br><span style="color:var(--text2)">'+esc(e.note)+'</span>':''}`;
       else content=esc(e.text||'').replace(/\n/g,'<br>');
-      h+=`<div class="entry-card" data-cat="${e.cat||'shenime'}"><div class="entry-header"><span class="entry-cat-badge ${meta.badge}"><i class="ti ${meta.icon}"></i>${meta.label}</span><span class="entry-date"><i class="ti ti-calendar"></i>${d}/${m}/${y}</span><button class="btn-del" onclick="delEntry(${n},${e.id})"><i class="ti ti-trash"></i></button></div><div class="entry-text">${content}</div></div>`;
+      h+=`<div class="entry-card" data-cat="${e.cat||'shenime'}"><div class="entry-header"><span class="entry-cat-badge ${meta.badge}"><i class="ti ${meta.icon}"></i>${meta.label}</span><span class="entry-date"><i class="ti ti-calendar"></i>${d}/${m}/${y}</span><button class="btn-edit" onclick="editEntry(${n},${e.id})" title="Korrigjo"><i class="ti ti-pencil"></i></button><button class="btn-del" onclick="delEntry(${n},${e.id})"><i class="ti ti-trash"></i></button></div><div class="entry-text">${content}</div></div>`;
     });
   }
   document.getElementById('view-area').innerHTML=h;
+}
+// ─── EDIT ENTRY ──────────────────────────────────────────
+let editCtx=null;
+const OPTS={
+  traj:['Oksalik acid','Apivar','Apistan','Makulan','Thymovar','Tjetër'],
+  ush:['Shurup sheqeri 1:1','Shurup sheqeri 2:1','Kek proteine','Polen artificial','Kandis','Tjetër'],
+  raca:['Apis mellifera ligustica','Apis mellifera carnica','Apis mellifera macedonica','Hibride','E panjohur'],
+  gj:['Aktive — veza normalisht','E re — sapo çelur','E humbur — pa mbretëreshë','Zëvendësuar','Vërehet rënie']
+};
+function escA(s){return esc(String(s==null?'':s)).replace(/"/g,'&quot;')}
+function selHtml(id,list,val){
+  const l=[...list];if(val&&!l.includes(val))l.push(val);
+  return `<select class="form-input form-select" id="${id}"><option value="">Zgjidh...</option>${l.map(o=>`<option${o===val?' selected':''}>${escA(o)}</option>`).join('')}</select>`;
+}
+function fld(label,inner){return `<div class="field-row"><div class="label">${label}</div>${inner}</div>`}
+function editEntry(n,id){
+  const e=(db[n]||[]).find(x=>x.id===id);if(!e)return;
+  editCtx={n,id};
+  const cat=e.cat||'shenime';
+  let h=fld('Data',`<input type="date" class="form-input" id="ed-date" value="${escA(e.date)}">`);
+  if(cat==='shenime'){
+    h+=fld('Shënimi',`<textarea class="form-input note-input" id="ed-text">${esc(e.text||'')}</textarea>`);
+  }else if(cat==='trajtime'){
+    h+=fld('Lloji i trajtimit',selHtml('ed-type',OPTS.traj,e.type));
+    h+=fld('Sasia / Doza',`<input type="text" class="form-input" id="ed-doza" value="${escA(e.doza)}">`);
+    h+=fld('Shënime shtesë',`<textarea class="form-input note-input" id="ed-note" style="min-height:70px">${esc(e.note||'')}</textarea>`);
+  }else if(cat==='ushqim'){
+    h+=fld('Lloji i ushqimit',selHtml('ed-type',OPTS.ush,e.type));
+    h+=fld('Sasia (kg/l)',`<input type="number" step="0.1" class="form-input" id="ed-sasia" value="${escA(e.sasia)}">`);
+    h+=fld('Shënime',`<textarea class="form-input note-input" id="ed-note" style="min-height:60px">${esc(e.note||'')}</textarea>`);
+  }else if(cat==='mbreteresha'){
+    h+=fld('Viti i lindjes / çeljes',`<input type="number" class="form-input" id="ed-viti" min="2000" max="2099" value="${escA(e.viti)}">`);
+    h+=fld('Raca',selHtml('ed-raca',OPTS.raca,e.raca));
+    h+=fld('Gjendje',selHtml('ed-gjendje',OPTS.gj,e.gjendje));
+    h+=fld('Shënime',`<textarea class="form-input note-input" id="ed-note" style="min-height:60px">${esc(e.note||'')}</textarea>`);
+  }
+  const meta=CAT_META[cat]||CAT_META.shenime;
+  document.getElementById('edit-title').textContent='Korrigjo · Koshere '+n+' · '+meta.label;
+  document.getElementById('edit-body').innerHTML=h;
+  document.getElementById('edit-modal').classList.add('open');
+}
+function closeEdit(){
+  document.getElementById('edit-modal').classList.remove('open');
+  editCtx=null;
+}
+function saveEdit(){
+  if(!editCtx)return;
+  const {n,id}=editCtx;
+  const e=(db[n]||[]).find(x=>x.id===id);if(!e){closeEdit();return;}
+  const g=i=>{const el=document.getElementById(i);return el?el.value:''};
+  const cat=e.cat||'shenime';
+  const date=g('ed-date');
+  if(!date){toast('Zgjidh datën','ti-alert-circle',true);return;}
+  if(cat==='shenime'){
+    const t=g('ed-text').trim();
+    if(!t){toast('Shënimi nuk mund të jetë bosh','ti-alert-circle',true);return;}
+    e.text=t;
+  }else if(cat==='trajtime'){
+    if(!g('ed-type')){toast('Zgjidh llojin e trajtimit','ti-alert-circle',true);return;}
+    e.type=g('ed-type');e.doza=g('ed-doza');e.note=g('ed-note').trim();
+  }else if(cat==='ushqim'){
+    if(!g('ed-type')){toast('Zgjidh llojin e ushqimit','ti-alert-circle',true);return;}
+    e.type=g('ed-type');e.sasia=g('ed-sasia');e.note=g('ed-note').trim();
+  }else if(cat==='mbreteresha'){
+    if(!g('ed-gjendje')){toast('Zgjidh gjendjen','ti-alert-circle',true);return;}
+    e.viti=g('ed-viti');e.raca=g('ed-raca');e.gjendje=g('ed-gjendje');e.note=g('ed-note').trim();
+  }
+  e.date=date;
+  db[n].sort((a,b)=>a.date.localeCompare(b.date));
+  persist([n]);
+  buildGrid('grid-add',selectAdd);buildGrid('grid-view',selectView);
+  renderView(n);updateStats();
+  closeEdit();
+  toast('Ndryshimet u ruajtën!','ti-check');
 }
 function filterView(btn,cat,n){
   document.querySelectorAll('#view-area .cat-tab').forEach(b=>b.classList.remove('active'));
