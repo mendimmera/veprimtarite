@@ -71,6 +71,7 @@ body{padding:0 0 92px;max-width:760px;margin-inline:auto;font-size:16px;-webkit-
 .top h1{font-size:24px;margin:0}
 #sline{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);margin-top:2px}
 #dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}#dot.ok{background:var(--ok)}
+#clk{font:600 15px system-ui;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:2px}
 .chips{padding:0 14px 12px}.seg{width:100%}.seg button{flex:1;min-height:40px}
 #tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
 .tile{display:flex;flex-direction:column;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;min-height:170px;box-shadow:var(--sh);color:var(--ink);font:inherit;cursor:pointer}
@@ -114,7 +115,7 @@ body{padding:0 0 92px;max-width:760px;margin-inline:auto;font-size:16px;-webkit-
 
 <main id="app" hidden>
   <header class="top">
-    <div><a class="home" href="index.html">← Kryefaqja</a><h1>Peshoret</h1><div id="sline"><span id="dot"></span><span id="stx">Duke ngarkuar…</span></div></div>
+    <div><a class="home" href="index.html">← Kryefaqja</a><h1>Peshoret</h1><div id="sline"><span id="dot"></span><span id="stx">Duke ngarkuar…</span></div><div id="clk" aria-label="Ora aktuale"></div></div>
     <button class="out" id="logout">Dil</button>
   </header>
   <section id="view-home">
@@ -133,7 +134,7 @@ body{padding:0 0 92px;max-width:760px;margin-inline:auto;font-size:16px;-webkit-
 const API_KEY = "AIzaSyAu6-z0zVsuNOA1sgy5Q6G-xOnxjtn_LWw";
 const DB = "https://bletaria-peshoret-default-rtdb.europe-west1.firebasedatabase.app";
 const BASE = "/ideaspark";
-const NAMES = ["Kosherja 1", "Kosherja 2", "Kosherja 3", "Kosherja 4"];   // ndryshoji sipas dëshirës
+const NAMES = ["Koshera 1", "Koshera 2", "Koshera 3", "Koshera 4"];   // ndryshoji sipas dëshirës
 
 const $ = s => document.querySelector(s);
 let idToken = "", expiresAt = 0, refreshTok = "", range = 7;
@@ -294,7 +295,8 @@ const RL = {1: "24 ore", 7: "7 ditë", 30: "30 ditë"};
 function render() {
   const on = live && live.t && (Date.now() / 1000 - live.t) < 180;
   $("#dot").className = on ? "ok" : "";
-  $("#stx").textContent = !live ? "Pa të dhëna ende" : on ? "Online · " + ago(Date.now() / 1000 - live.t) : "Offline · e fundit " + ago(Date.now() / 1000 - live.t);
+  const hm = live && live.t ? new Date(live.t * 1000).toLocaleTimeString("sq-AL", {hour: "2-digit", minute: "2-digit", second: "2-digit"}) : "";
+  $("#stx").textContent = !live ? "Pa të dhëna ende" : on ? "Online · " + ago(Date.now() / 1000 - live.t) + " · ora " + hm : "Offline · e fundit " + ago(Date.now() / 1000 - live.t) + " · ora " + hm;
   let h = "";
   for (let n = 1; n <= 4; n++) {
     const pts = series(n), st = stat(n, pts);
@@ -431,6 +433,9 @@ function actionsSheet() {
 $("#tabAct").onclick = actionsSheet;
 $("#tabHome").onclick = () => { if (sel) history.back(); window.scrollTo(0, 0); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#app").hidden) refreshAll(true); });
+
+const tick = () => { const c = $("#clk"); if (c) c.textContent = "Ora " + new Date().toLocaleTimeString("sq-AL", {hour: "2-digit", minute: "2-digit", second: "2-digit"}); };
+tick(); setInterval(tick, 1000);
 
 /* ---------- Ekranet ---------- */
 let timers = [];
