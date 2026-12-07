@@ -134,7 +134,7 @@ body{padding:0 0 92px;max-width:760px;margin-inline:auto;font-size:16px;-webkit-
 const API_KEY = "AIzaSyAu6-z0zVsuNOA1sgy5Q6G-xOnxjtn_LWw";
 const DB = "https://bletaria-peshoret-default-rtdb.europe-west1.firebasedatabase.app";
 const BASE = "/ideaspark";
-const NAMES = ["Koshera 1", "Koshera 2", "Koshera 3", "Koshera 4"];   // ndryshoji sipas dëshirës
+const NAMES = ["Kosherja 1", "Kosherja 2", "Kosherja 3", "Kosherja 4"];   // ndryshoji sipas dëshirës
 
 const $ = s => document.querySelector(s);
 let idToken = "", expiresAt = 0, refreshTok = "", range = 7;
@@ -364,7 +364,7 @@ const pre = m => "<pre>" + String(m || "").replace(/</g, "&lt;") + "</pre>";
 $("#sheet").addEventListener("click", e => { if (e.target.id === "sheet" && !e.target.querySelector(".spin")) closeSheet(); });
 
 async function tareStep(n, name, next) {
-  sheet("Tare · " + name, "<p>Hiqe kosherin dhe lëre platformën <b>bosh</b>. Tare vendos zeron e peshores.</p>" +
+  sheet("Tare · " + name, "<p>Hiqe kosheren dhe lëre platformën <b>bosh</b>. Tare vendos zeron e peshores.</p>" +
     '<button class="big" id="go">Platforma është bosh, bëj tare</button>' + (next ? '<button class="big sec" id="skip">E kam bërë tashmë, vazhdo</button>' : "") +
     '<button class="big sec" id="no">Anulo</button>');
   $("#no").onclick = closeSheet;
@@ -388,7 +388,7 @@ function calStep(n, name) {
     if (!(kg > 0)) return $("#kg").focus();
     busy("Po kalibroj… (10–40 sekonda)");
     const r = await runCmd("cal", n, Math.round(kg * 1000));
-    sheet("Kalibrim · " + name, "<p>" + (r.ok ? "✓ Kalibrimi u ruajt. Hiq peshën e provës dhe vendos kosherin." : "✗ Kalibrimi dështoi.") + "</p>" + pre(r.msg) + '<button class="big sec" id="no">Mbyll</button>');
+    sheet("Kalibrim · " + name, "<p>" + (r.ok ? "✓ Kalibrimi u ruajt. Hiq peshën e provës dhe vendos kosheren." : "✗ Kalibrimi dështoi.") + "</p>" + pre(r.msg) + '<button class="big sec" id="no">Mbyll</button>');
     $("#no").onclick = closeSheet;
   };
 }
