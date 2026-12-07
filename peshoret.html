@@ -74,6 +74,7 @@ body{padding:0 0 92px;max-width:760px;margin-inline:auto;font-size:16px;-webkit-
 #clk{font:600 15px system-ui;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:2px}
 .chips{padding:0 14px 12px}.seg{width:100%}.seg button{flex:1;min-height:40px}
 #tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
+#tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
 .tile{display:flex;flex-direction:column;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;min-height:170px;box-shadow:var(--sh);color:var(--ink);font:inherit;cursor:pointer}
 .tile:active{transform:scale(.98)}
 .tn{font-weight:600;font-size:15px}
@@ -95,7 +96,7 @@ body{padding:0 0 92px;max-width:760px;margin-inline:auto;font-size:16px;-webkit-
 .tabs button{flex:1;min-height:60px;border:0;background:none;color:var(--mut);font:600 13px system-ui;cursor:pointer}.tabs button[aria-current=page]{color:var(--honey)}
 .tabs i{display:block;font-style:normal;font-size:20px;line-height:1.2}
 #sheet .big{border-radius:14px}#sheet .box{border-radius:22px 22px 0 0}
-@media (min-width:640px){.tile{min-height:190px}#tiles{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:640px){.tile{min-height:190px}#tiles{grid-template-columns:repeat(3,1fr)}#tiles .tile:last-child:nth-child(odd){grid-column:auto}}
 .home{color:var(--mut);text-decoration:none;font-size:14px;display:inline-block;padding:6px 0}
 </style>
 </head>
@@ -134,7 +135,7 @@ body{padding:0 0 92px;max-width:760px;margin-inline:auto;font-size:16px;-webkit-
 const API_KEY = "AIzaSyAu6-z0zVsuNOA1sgy5Q6G-xOnxjtn_LWw";
 const DB = "https://bletaria-peshoret-default-rtdb.europe-west1.firebasedatabase.app";
 const BASE = "/ideaspark";
-const NAMES = ["Kosherja 1", "Kosherja 2", "Kosherja 3", "Kosherja 4"];   // ndryshoji sipas dëshirës
+const NAMES = ["Kosherja 1", "Kosherja 2", "Kosherja 3", "Kosherja 4", "Kosherja 5"];   // ndryshoji sipas dëshirës
 
 const $ = s => document.querySelector(s);
 let idToken = "", expiresAt = 0, refreshTok = "", range = 7;
@@ -298,7 +299,7 @@ function render() {
   const hm = live && live.t ? new Date(live.t * 1000).toLocaleTimeString("sq-AL", {hour: "2-digit", minute: "2-digit", second: "2-digit"}) : "";
   $("#stx").textContent = !live ? "Pa të dhëna ende" : on ? "Online · " + ago(Date.now() / 1000 - live.t) + " · ora " + hm : "Offline · e fundit " + ago(Date.now() / 1000 - live.t) + " · ora " + hm;
   let h = "";
-  for (let n = 1; n <= 4; n++) {
+  for (let n = 1; n <= NAMES.length; n++) {
     const pts = series(n), st = stat(n, pts);
     const dl = pts.length > 1 ? pts[pts.length - 1].v - pts[0].v : null;
     h += '<button class="tile" data-n="' + n + '"><div class="tn">' + NAMES[n - 1] + '</div><div class="tk">' + (st.big !== null ? st.big.toFixed(2) + "<small> kg</small>" : "—") +
@@ -415,7 +416,7 @@ async function quick(type, n, g, ask) {
 function actionsSheet() {
   const thr = live && live.thr ? live.thr : 20;
   let b = '<button class="big" data-q="tareall">Tare për të gjitha peshoret</button><button class="big sec" data-q="info">Kalibrimet (kopje rezervë)</button><button class="big sec" data-q="detect">Skano peshoret</button>';
-  for (let n = 1; n <= 4; n++) b += '<button class="big sec" data-q="confirm" data-n="' + n + '">Konfirmo ' + NAMES[n - 1] + "</button>";
+  for (let n = 1; n <= NAMES.length; n++) b += '<button class="big sec" data-q="confirm" data-n="' + n + '">Konfirmo ' + NAMES[n - 1] + "</button>";
   b += '<button class="big sec" data-q="saveday">Ruaj ditën tani</button><button class="big sec" data-q="ntp">Sinkronizo orën (NTP)</button>' +
     '<p class="note" style="margin-top:16px">Pragu i stabilitetit (gram)</p><input id="thr" type="number" inputmode="numeric" value="' + thr + '"><button class="big sec" data-q="thr">Ruaj pragun</button>' +
     '<p class="note" style="margin-top:16px">Veprime të ndjeshme</p><button class="big sec" data-q="clearhist" data-c="Të pastrohet gjithë historia ditore në pajisje?">Pastro historinë</button>' +
