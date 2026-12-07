@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b97d00">
+<title>Peshoret</title>
+<style>
+:root{--bg:#eef1ec;--panel:#f9faf7;--ink:#1c2a22;--mut:#66756b;--line:#cfd6cf;--honey:#b97d00;--bad:#b3261e;--ok:#2f6b3f}
+@media (prefers-color-scheme:dark){:root{--bg:#101512;--panel:#18201b;--ink:#e6ebe6;--mut:#8d9b91;--line:#2a352d;--honey:#e3a31c;--bad:#ef7b73;--ok:#7fbf8e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:1100px;margin-inline:auto}
+h1{font:600 22px/1.2 "Iowan Old Style",Georgia,serif;margin:0 0 4px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+#status{color:var(--mut);font-size:13px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:7px 14px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--honey);outline-offset:2px}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.hive{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.hive h2{font-size:15px;font-weight:600;margin:0}
+.kg{font:600 40px/1.1 "Iowan Old Style",Georgia,serif;font-variant-numeric:tabular-nums;margin:6px 0 2px;color:var(--honey)}
+.kg small{font-size:18px;color:var(--mut);font-weight:400}
+.note{color:var(--mut);font-size:13px}
+.delta{margin:8px 0 4px;font-size:14px}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+svg{width:100%;height:auto;display:block;margin-top:6px}
+.ax{stroke:var(--line);stroke-width:1}
+.tx{fill:var(--mut);font-size:9px}
+.ln{fill:none;stroke:var(--honey);stroke-width:1.6;stroke-linejoin:round}
+.nt{fill:var(--ink)}
+#login{max-width:340px;margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+#login label{display:block;margin:10px 0 4px;font-size:13px;color:var(--mut)}
+#login input[type=email],#login input[type=password]{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+#login .chk{display:flex;gap:8px;align-items:center;margin:12px 0}
+#login .go{width:100%;padding:10px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font:600 15px system-ui;cursor:pointer}
+#err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+.out{background:none;border:0;color:var(--mut);cursor:pointer;font:inherit;text-decoration:underline}
+[hidden]{display:none!important}
+
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button,.hb{flex:1;min-height:44px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.hb{flex:none;padding:0 12px;min-height:36px}
+svg.ch{touch-action:pan-y;user-select:none}
+.ar{fill:var(--honey);opacity:.13}
+.gl{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 3}
+.cur line{stroke:var(--ink);stroke-width:1}.cur circle{fill:var(--honey);stroke:var(--panel);stroke-width:2}
+.tv{fill:var(--ink);font-size:10px;font-weight:600}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#sheet .box{background:var(--panel);width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+#sheet h2{font:600 18px "Iowan Old Style",Georgia,serif;margin:0 0 8px}
+#sheet p{margin:8px 0}
+#sheet .big{width:100%;min-height:50px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:600 16px system-ui;margin-top:10px;cursor:pointer}
+#sheet .big.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#sheet input{width:100%;padding:12px;font-size:18px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+#sheet pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,monospace;color:var(--mut);margin:8px 0 0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--honey);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:520px){body{padding:10px}.kg{font-size:46px}}
+.cn{font:500 12px system-ui;padding:2px 9px;border-radius:10px;margin-left:8px;vertical-align:1px;border:1px solid currentColor;white-space:nowrap}
+.cn.ok{color:var(--ok)}.cn.bad{color:var(--bad)}.cn.off{color:var(--mut)}
+.hive h2{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0}
+
+body{padding:0 0 92px;max-width:760px;margin-inline:auto;font-size:16px;-webkit-tap-highlight-color:transparent}
+:root{--sh:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.05);--warn:#c27a00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1411;--panel:#19211c;--line:#27312a;--sh:none}}
+@media (prefers-color-scheme:light){:root{--bg:#f2f3ee;--panel:#fff}}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 14px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h1{font-size:24px;margin:0}
+#sline{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);margin-top:2px}
+#dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}#dot.ok{background:var(--ok)}
+.chips{padding:0 14px 12px}.seg{width:100%}.seg button{flex:1;min-height:40px}
+#tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
+.tile{display:flex;flex-direction:column;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;min-height:170px;box-shadow:var(--sh);color:var(--ink);font:inherit;cursor:pointer}
+.tile:active{transform:scale(.98)}
+.tn{font-weight:600;font-size:15px}
+.tk{font:700 36px/1 "Iowan Old Style",Georgia,serif;color:var(--honey);margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.tk small,.dk small{font-size:15px;color:var(--mut);font-weight:400}
+.ts{font-size:12px;font-weight:600}.ts.ok{color:var(--ok)}.ts.bad{color:var(--bad)}.ts.warn{color:var(--warn)}.ts.off{color:var(--mut)}
+.td{font-size:12px;margin-top:4px}
+.sp{width:100%;height:30px;margin-top:auto;padding-top:8px}.sp path{fill:none;stroke:var(--honey);stroke-width:1.6;vector-effect:non-scaling-stroke}
+#detail{padding:0 14px}
+.back{border:0;background:none;color:var(--honey);font:600 16px system-ui;min-height:44px;padding:0;cursor:pointer}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dh h2{font:600 22px "Iowan Old Style",Georgia,serif;margin:0}
+.dk{font:700 56px/1.05 "Iowan Old Style",Georgia,serif;color:var(--honey);margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stats b{display:block;font-size:15px}.stats span{font-size:11px;color:var(--mut)}
+.cardc{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px 6px 4px;box-shadow:var(--sh)}
+.acts button{min-height:52px;font-size:16px;font-weight:600;border-radius:14px}.acts button[data-a=cal]{background:var(--ink);color:var(--bg);border:0}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+.tabs button{flex:1;min-height:60px;border:0;background:none;color:var(--mut);font:600 13px system-ui;cursor:pointer}.tabs button[aria-current=page]{color:var(--honey)}
+.tabs i{display:block;font-style:normal;font-size:20px;line-height:1.2}
+#sheet .big{border-radius:14px}#sheet .box{border-radius:22px 22px 0 0}
+@media (min-width:640px){.tile{min-height:190px}#tiles{grid-template-columns:repeat(4,1fr)}}
+.home{color:var(--mut);text-decoration:none;font-size:14px;display:inline-block;padding:6px 0}
+</style>
+</head>
+<body>
+
+<form id="login" autocomplete="on">
+  <a class="home" href="index.html">← Kryefaqja</a>
+  <h1>Peshoret e koshereve</h1>
+  <label for="em">Email</label>
+  <input id="em" type="email" autocomplete="username" required>
+  <label for="pw">Fjalëkalimi</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <div class="chk"><input id="rm" type="checkbox" checked><label for="rm" style="margin:0">Më mbaj të lidhur në këtë pajisje</label></div>
+  <button class="go" type="submit">Hyr</button>
+  <div id="err" role="alert"></div>
+</form>
+
+<main id="app" hidden>
+  <header class="top">
+    <div><a class="home" href="index.html">← Kryefaqja</a><h1>Peshoret</h1><div id="sline"><span id="dot"></span><span id="stx">Duke ngarkuar…</span></div></div>
+    <button class="out" id="logout">Dil</button>
+  </header>
+  <section id="view-home">
+    <div class="chips"><div class="seg" role="group" aria-label="Periudha">
+      <button data-r="1" aria-pressed="false">1 ditë</button><button data-r="7" aria-pressed="true">7 ditë</button><button data-r="30" aria-pressed="false">30 ditë</button>
+    </div></div>
+    <div id="tiles"></div>
+  </section>
+  <section id="view-detail" hidden><div id="detail"></div></section>
+  <nav class="tabs"><button id="tabHome" aria-current="page"><i>◧</i>Peshoret</button><button id="tabAct"><i>⚙</i>Veprime</button></nav>
+</main>
+
+<div id="sheet" hidden><div class="box"><h2 id="shT"></h2><div id="shB"></div></div></div>
+
+<script>
+const API_KEY = "AIzaSyAu6-z0zVsuNOA1sgy5Q6G-xOnxjtn_LWw";
+const DB = "https://bletaria-peshoret-default-rtdb.europe-west1.firebasedatabase.app";
+const BASE = "/ideaspark";
+const NAMES = ["Koshera 1", "Koshera 2", "Koshera 3", "Koshera 4"];   // ndryshoji sipas dëshirës
+
+const $ = s => document.querySelector(s);
+let idToken = "", expiresAt = 0, refreshTok = "", range = 7;
+let live = null, hist = {}, night = {};
+
+try { refreshTok = localStorage.getItem("rt") || ""; } catch (e) {}
+
+/* ---------- Identifikimi (Firebase Auth REST) ---------- */
+async function signIn(email, pass) {
+  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + API_KEY, {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({email, password: pass, returnSecureToken: true})
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error && d.error.message || "Hyrja dështoi");
+  idToken = d.idToken; refreshTok = d.refreshToken;
+  expiresAt = Date.now() + (parseInt(d.expiresIn, 10) - 120) * 1000;
+}
+async function refreshId() {
+  const r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + API_KEY, {
+    method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refreshTok)
+  });
+  const d = await r.json();
+  if (!r.ok) return false;
+  idToken = d.id_token; refreshTok = d.refresh_token;
+  expiresAt = Date.now() + (parseInt(d.expires_in, 10) - 120) * 1000;
+  try { if (localStorage.getItem("rt")) localStorage.setItem("rt", refreshTok); } catch (e) {}
+  return true;
+}
+async function ensureToken() {
+  if (idToken && Date.now() < expiresAt) return true;
+  return refreshTok ? refreshId() : false;
+}
+async function dbGet(path, params) {
+  if (!await ensureToken()) throw new Error("auth");
+  const url = () => DB + path + ".json?" + (params ? params + "&" : "") + "auth=" + idToken;
+  let r = await fetch(url());
+  if (r.status === 401 && await refreshId()) r = await fetch(url());
+  if (!r.ok) throw new Error("Firebase " + r.status);
+  return r.json();
+}
+
+/* ---------- Të dhënat ---------- */
+const q = s => encodeURIComponent(s);
+async function loadLive() { live = await dbGet(BASE + "/live"); }
+async function loadHistory() {
+  const from = Math.floor(Date.now() / 1000) - range * 86400;
+  hist = await dbGet(BASE + "/history", "orderBy=" + q('"$key"') + "&startAt=" + q('"' + from + '"')) || {};
+  night = await dbGet(BASE + "/night", "orderBy=" + q('"$key"') + "&limitToLast=45") || {};
+}
+async function refreshAll(withHistory) {
+  try {
+    await loadLive();
+    if (withHistory) await loadHistory();
+    render();
+  } catch (e) {
+    if (e.message === "auth") return showLogin();
+    $("#stx").textContent = "Nuk u lexuan të dhënat (" + e.message + "). Po provoj përsëri…";
+  }
+}
+
+/* ---------- Vizatimi ---------- */
+const fmt = g => (g / 1000).toFixed(2);
+function ago(sec) {
+  if (sec < 90) return "tani";
+  if (sec < 5400) return "para " + Math.round(sec / 60) + " min";
+  if (sec < 172800) return "para " + Math.round(sec / 3600) + " orësh";
+  return "para " + Math.round(sec / 86400) + " ditësh";
+}
+function series(n) {
+  const k = "g" + n, out = [];
+  for (const [t, v] of Object.entries(hist)) if (v && v[k] != null) out.push({t: +t, v: v[k] / 1000});
+  return out.sort((a, b) => a.t - b.t);
+}
+function nights(n) {
+  const k = "g" + n, out = [];
+  for (const [d, v] of Object.entries(night)) if (v && v[k] != null) out.push({d, v: v[k] / 1000, t: new Date(d + "T23:00:00").getTime() / 1000});
+  return out.sort((a, b) => a.t - b.t);
+}
+const CH = {};
+function chart(pts, nts, n) {
+  const W = 360, H = 190, L = 36, R = 8, T = 22, B = 20;
+  const t1 = Math.floor(Date.now() / 1000), t0 = t1 - range * 86400;
+  if (pts.length < 2) return '<div class="note" style="margin-top:10px">Nuk ka ende mjaft matje për grafikun.</div>';
+  let mn = Math.min(...pts.map(p => p.v)), mx = Math.max(...pts.map(p => p.v));
+  if (mx - mn < 0.5) { const c = (mx + mn) / 2; mn = c - 0.25; mx = c + 0.25; }
+  const pad = (mx - mn) * 0.1; mn -= pad; mx += pad;
+  const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (1 - (v - mn) / (mx - mn)) * (H - T - B);
+  let d = "", ar = "", prev = null, first = null;
+  for (const p of pts) {
+    const brk = prev === null || p.t - prev > 2400;
+    if (brk && first !== null) ar += "L" + X(prev).toFixed(1) + " " + (H - B) + "L" + X(first).toFixed(1) + " " + (H - B) + "Z";
+    if (brk) first = p.t;
+    d += (brk ? "M" : "L") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1) + " ";
+    ar += (brk ? "M" : "L") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1) + " ";
+    prev = p.t;
+  }
+  ar += "L" + X(prev).toFixed(1) + " " + (H - B) + "L" + X(first).toFixed(1) + " " + (H - B) + "Z";
+  let s = '<svg class="ch" data-n="' + n + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Grafiku i peshës">';
+  for (let i = 0; i <= 2; i++) {
+    const v = mn + (mx - mn) * i / 2, y = Y(v).toFixed(1);
+    s += '<line class="gl" x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '"/><text class="tx" x="' + (L - 5) + '" y="' + (+y + 3) + '" text-anchor="end">' + v.toFixed(1) + "</text>";
+  }
+  const step = range === 1 ? 6 * 3600 : 86400;
+  for (let t = Math.ceil(t0 / step) * step; t < t1; t += step) {
+    const dt = new Date(t * 1000);
+    const lab = range === 1 ? dt.getHours() + ":00" : (range === 30 && dt.getDate() % 5 ? "" : dt.toLocaleDateString("sq-AL", range === 30 ? {day: "numeric", month: "short"} : {weekday: "short"}));
+    if (lab) s += '<text class="tx" x="' + X(t).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + lab + "</text>";
+  }
+  s += '<path class="ar" d="' + ar + '"/><path class="ln" d="' + d + '"/>';
+  for (const q of nts) if (q.t >= t0) s += '<circle class="nt" cx="' + X(q.t).toFixed(1) + '" cy="' + Y(q.v).toFixed(1) + '" r="3"/>';
+  s += '<g class="cur" style="display:none"><line x1="0" y1="' + T + '" x2="0" y2="' + (H - B) + '"/><circle r="5"/></g><text class="tv" x="' + L + '" y="12"></text></svg>';
+  CH[n] = {pts, t0, t1, W, L, R, T, H, B, mn, mx};
+  return s;
+}
+function bindCharts() {
+  document.querySelectorAll("svg.ch").forEach(svg => {
+    const m = CH[svg.dataset.n], cur = svg.querySelector(".cur"), tv = svg.querySelector(".tv");
+    const mv = e => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * m.W;
+      const t = m.t0 + (x - m.L) / (m.W - m.L - m.R) * (m.t1 - m.t0);
+      let b = m.pts[0]; for (const p of m.pts) if (Math.abs(p.t - t) < Math.abs(b.t - t)) b = p;
+      const cx = m.L + (b.t - m.t0) / (m.t1 - m.t0) * (m.W - m.L - m.R), cy = m.T + (1 - (b.v - m.mn) / (m.mx - m.mn)) * (m.H - m.T - m.B);
+      cur.style.display = ""; cur.querySelector("line").setAttribute("x1", cx); cur.querySelector("line").setAttribute("x2", cx);
+      cur.querySelector("circle").setAttribute("cx", cx); cur.querySelector("circle").setAttribute("cy", cy);
+      tv.textContent = new Date(b.t * 1000).toLocaleString("sq-AL", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) + " · " + b.v.toFixed(2) + " kg";
+    };
+    svg.addEventListener("pointerdown", mv); svg.addEventListener("pointermove", mv);
+    svg.addEventListener("pointerleave", () => { cur.style.display = "none"; tv.textContent = ""; });
+  });
+}
+let sel = 0;
+const SL = ["", "Jo stabile", "Stabile", "Pa kalibrim"];
+function stat(n, pts) {
+  const on = live && live.t && (Date.now() / 1000 - live.t) < 180, s = live ? live["s" + n] : 0;
+  let cls = "off", lab = "Pajisja offline", big = null, note = "";
+  const last = pts.length ? pts[pts.length - 1] : null;
+  if (on) {
+    if (live.pico === 0) { cls = "bad"; lab = "Pico nuk lidhet"; }
+    else if (s === 0) { cls = "bad"; lab = "Nuk është lidhur"; note = "Kontrollo kabllot e modulit HX711 dhe të load cells."; }
+    else { cls = s === 2 ? "ok" : "warn"; lab = SL[s]; }
+    if ((s === 1 || s === 2) && live["g" + n] != null) big = live["g" + n] / 1000;
+    if (s === 3) note = "E lidhur por e pakalibruar. Bëj kalibrimin.";
+  }
+  if (big === null && last) { big = last.v; note = (note ? note + " " : "") + "Matja e fundit " + ago(Date.now() / 1000 - last.t) + "."; }
+  return {cls, lab, big, note, on};
+}
+function spark(pts) {
+  if (pts.length < 2) return "";
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t || 1;
+  let mn = Math.min(...pts.map(p => p.v)), mx = Math.max(...pts.map(p => p.v)); if (mx - mn < 0.2) { mn -= 0.1; mx += 0.1; }
+  const d = pts.map((p, i) => (i ? "L" : "M") + ((p.t - t0) / (t1 - t0 || 1) * 100).toFixed(1) + " " + (28 - (p.v - mn) / (mx - mn) * 26).toFixed(1)).join("");
+  return '<svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="' + d + '"/></svg>';
+}
+const sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+const RL = {1: "24 ore", 7: "7 ditë", 30: "30 ditë"};
+function render() {
+  const on = live && live.t && (Date.now() / 1000 - live.t) < 180;
+  $("#dot").className = on ? "ok" : "";
+  $("#stx").textContent = !live ? "Pa të dhëna ende" : on ? "Online · " + ago(Date.now() / 1000 - live.t) : "Offline · e fundit " + ago(Date.now() / 1000 - live.t);
+  let h = "";
+  for (let n = 1; n <= 4; n++) {
+    const pts = series(n), st = stat(n, pts);
+    const dl = pts.length > 1 ? pts[pts.length - 1].v - pts[0].v : null;
+    h += '<button class="tile" data-n="' + n + '"><div class="tn">' + NAMES[n - 1] + '</div><div class="tk">' + (st.big !== null ? st.big.toFixed(2) + "<small> kg</small>" : "—") +
+      '</div><div class="ts ' + st.cls + '">● ' + st.lab + "</div>" +
+      (dl !== null ? '<div class="td ' + (dl >= 0 ? "up" : "dn") + '">' + sgn(dl) + " kg · " + RL[range] + "</div>" : "") + spark(pts) + "</button>";
+  }
+  $("#tiles").innerHTML = h;
+  if (sel) renderDetail(sel);
+}
+function renderDetail(n) {
+  const pts = series(n), nts = nights(n), st = stat(n, pts);
+  const nl = nts.length ? nts[nts.length - 1] : null, np = nts.length > 1 ? nts[nts.length - 2] : null;
+  const dl = pts.length > 1 ? pts[pts.length - 1].v - pts[0].v : null;
+  const mm = live && live["rmin" + n] != null ? fmt(live["rmin" + n]) + "–" + fmt(live["rmax" + n]) : "—";
+  $("#detail").innerHTML = '<button class="back" id="back">‹ Kthehu</button><div class="dh"><h2>' + NAMES[n - 1] + '</h2><span class="ts ' + st.cls + '">● ' + st.lab + "</span></div>" +
+    '<div class="dk">' + (st.big !== null ? st.big.toFixed(2) + "<small> kg</small>" : "—") + '</div><div class="note">' + st.note + "</div>" +
+    '<div class="stats"><div><b class="' + (dl >= 0 ? "up" : "dn") + '">' + (dl !== null ? sgn(dl) : "—") + "</b><span>" + RL[range] + "</span></div>" +
+    "<div><b>" + (nl ? nl.v.toFixed(2) : "—") + "</b><span>Nata" + (nl && np ? " (" + sgn(nl.v - np.v) + ")" : "") + "</span></div><div><b>" + mm + "</b><span>Sot min–max</span></div></div>" +
+    '<div class="cardc">' + chart(pts, nts, n) + '</div><div class="acts"><button data-a="tare">Tare</button><button data-a="cal">Kalibro</button></div>';
+  bindCharts();
+}
+function openDetail(n) { sel = n; history.pushState({d: n}, ""); showView(); render(); window.scrollTo(0, 0); }
+function showView() {
+  $("#view-home").hidden = !!sel; $("#view-detail").hidden = !sel;
+  $("#tabHome").setAttribute("aria-current", "page");
+}
+window.addEventListener("popstate", () => { if (sel) { sel = 0; showView(); } });
+
+/* ---------- Veprimet (komanda drejt pajisjes përmes Firebase) ---------- */
+async function dbPut(path, obj) {
+  if (!await ensureToken()) throw new Error("auth");
+  const r = await fetch(DB + path + ".json?auth=" + idToken, {method: "PUT", body: JSON.stringify(obj)});
+  if (!r.ok) throw new Error("Firebase " + r.status);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const isOnline = () => live && live.t && (Date.now() / 1000 - live.t) < 180;
+async function runCmd(type, n, g) {
+  if (!isOnline()) return {ok: false, msg: "Pajisja është offline (nuk ka dërguar të dhëna kohët e fundit), ndaj komanda nuk u dërgua. Kontrollo ushqimin dhe kabllon e rrjetit."};
+  abortCmd = false;
+  const id = String(Date.now());
+  try {
+    await dbPut(BASE + "/cmd", {id, type, n, g: g || 0, ts: Math.floor(Date.now() / 1000)});
+    for (let i = 0; i < 40; i++) {
+      await sleep(1500);
+      const el = document.getElementById("bt");
+      if (el) el.textContent = el.dataset.b + " · " + Math.round((i + 1) * 1.5) + " s / 60 s";
+      if (abortCmd) { await dbPut(BASE + "/cmd", null).catch(() => {}); return {ok: false, msg: "Anuluar."}; }
+      const r = await dbGet(BASE + "/cmdres");
+      if (r && r.id === id) return r;
+    }
+    await dbPut(BASE + "/cmd", null).catch(() => {});
+    return {ok: false, msg: "Pajisja nuk u përgjigj brenda 60 sekondave dhe komanda u anulua. Kontrollo që është online dhe provo përsëri."};
+  } catch (e) { return {ok: false, msg: "Gabim: " + e.message}; }
+}
+function sheet(title, html) { $("#shT").textContent = title; $("#shB").innerHTML = html; $("#sheet").hidden = false; }
+const closeSheet = () => { $("#sheet").hidden = true; refreshAll(true); };
+let abortCmd = false;
+const busy = t => {
+  sheet($("#shT").textContent, '<p><span class="spin"></span><span id="bt" data-b="' + t + '">' + t + '</span></p><button class="big sec" id="ab">Anulo</button>');
+  $("#ab").onclick = () => { abortCmd = true; };
+};
+const pre = m => "<pre>" + String(m || "").replace(/</g, "&lt;") + "</pre>";
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet" && !e.target.querySelector(".spin")) closeSheet(); });
+
+async function tareStep(n, name, next) {
+  sheet("Tare · " + name, "<p>Hiqe kosherin dhe lëre platformën <b>bosh</b>. Tare vendos zeron e peshores.</p>" +
+    '<button class="big" id="go">Platforma është bosh, bëj tare</button>' + (next ? '<button class="big sec" id="skip">E kam bërë tashmë, vazhdo</button>' : "") +
+    '<button class="big sec" id="no">Anulo</button>');
+  $("#no").onclick = closeSheet;
+  if (next) $("#skip").onclick = () => next();
+  $("#go").onclick = async () => {
+    busy("Po bëj tare… (5–30 sekonda)");
+    const r = await runCmd("tare", n);
+    sheet("Tare · " + name, "<p>" + (r.ok ? "✓ Tare u krye." : "✗ Tare dështoi.") + "</p>" + pre(r.msg) +
+      (r.ok && next ? '<button class="big" id="nx">Vazhdo</button>' : "") + '<button class="big sec" id="no">Mbyll</button>');
+    $("#no").onclick = closeSheet;
+    if (r.ok && next) $("#nx").onclick = () => next();
+  };
+}
+function calStep(n, name) {
+  sheet("Kalibrim · " + name, "<p>Vendos sipër një peshë të njohur dhe shkruaj sa është (sa më afër peshës që do të matësh, aq më mirë).</p>" +
+    '<input id="kg" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="kg, p.sh. 20">' +
+    '<button class="big" id="go">Kalibro</button><button class="big sec" id="no">Anulo</button>');
+  $("#no").onclick = closeSheet;
+  $("#go").onclick = async () => {
+    const kg = parseFloat($("#kg").value.replace(",", "."));
+    if (!(kg > 0)) return $("#kg").focus();
+    busy("Po kalibroj… (10–40 sekonda)");
+    const r = await runCmd("cal", n, Math.round(kg * 1000));
+    sheet("Kalibrim · " + name, "<p>" + (r.ok ? "✓ Kalibrimi u ruajt. Hiq peshën e provës dhe vendos kosherin." : "✗ Kalibrimi dështoi.") + "</p>" + pre(r.msg) + '<button class="big sec" id="no">Mbyll</button>');
+    $("#no").onclick = closeSheet;
+  };
+}
+$("#detail").addEventListener("click", e => {
+  if (e.target.closest("#back")) return history.back();
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const n = sel, name = NAMES[n - 1];
+  if (b.dataset.a === "tare") tareStep(n, name, null); else tareStep(n, name, () => calStep(n, name));
+});
+$("#tiles").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) openDetail(+t.dataset.n); });
+async function infoFlow() {
+  sheet("Kalibrimet", ""); busy("Po i lexoj nga pajisja…");
+  const r = await runCmd("info", 0);
+  sheet("Kalibrimet", "<p>Ruaj këtë tekst si kopje rezervë (offset dhe faktor për secilën peshore).</p>" + pre(r.msg) + '<button class="big sec" id="no">Mbyll</button>');
+  $("#no").onclick = closeSheet;
+}
+async function quick(type, n, g, ask) {
+  if (ask && !confirm(ask)) return;
+  sheet("Veprim", ""); busy("Po e dërgoj te pajisja…");
+  const r = await runCmd(type, n, g);
+  sheet("Veprim", "<p>" + (r.ok ? "✓ U krye." : "✗ Dështoi.") + "</p>" + pre(r.msg) + '<button class="big sec" id="no">Mbyll</button>');
+  $("#no").onclick = closeSheet;
+}
+function actionsSheet() {
+  const thr = live && live.thr ? live.thr : 20;
+  let b = '<button class="big" data-q="tareall">Tare për të gjitha peshoret</button><button class="big sec" data-q="info">Kalibrimet (kopje rezervë)</button><button class="big sec" data-q="detect">Skano peshoret</button>';
+  for (let n = 1; n <= 4; n++) b += '<button class="big sec" data-q="confirm" data-n="' + n + '">Konfirmo ' + NAMES[n - 1] + "</button>";
+  b += '<button class="big sec" data-q="saveday">Ruaj ditën tani</button><button class="big sec" data-q="ntp">Sinkronizo orën (NTP)</button>' +
+    '<p class="note" style="margin-top:16px">Pragu i stabilitetit (gram)</p><input id="thr" type="number" inputmode="numeric" value="' + thr + '"><button class="big sec" data-q="thr">Ruaj pragun</button>' +
+    '<p class="note" style="margin-top:16px">Veprime të ndjeshme</p><button class="big sec" data-q="clearhist" data-c="Të pastrohet gjithë historia ditore në pajisje?">Pastro historinë</button>' +
+    '<button class="big sec" data-q="resetall" data-c="Reseto offset-in e të gjitha peshoreve? Do duhet të bësh tare përsëri.">Reseto peshoret</button>' +
+    '<button class="big sec" data-q="reboot" data-c="Të rindizet pajisja?">Rinis pajisjen</button><button class="big sec" id="no">Mbyll</button>';
+  sheet("Veprime", b);
+  $("#no").onclick = closeSheet;
+  document.querySelectorAll("#shB [data-q]").forEach(x => x.onclick = () => {
+    const q = x.dataset.q;
+    if (q === "tareall") tareStep(0, "të gjitha peshoret", null);
+    else if (q === "info") infoFlow();
+    else quick(q, +x.dataset.n || 0, q === "thr" ? parseInt($("#thr").value, 10) : 0, x.dataset.c);
+  });
+}
+$("#tabAct").onclick = actionsSheet;
+$("#tabHome").onclick = () => { if (sel) history.back(); window.scrollTo(0, 0); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#app").hidden) refreshAll(true); });
+
+/* ---------- Ekranet ---------- */
+let timers = [];
+function showLogin() { timers.forEach(clearInterval); timers = []; $("#app").hidden = true; $("#login").hidden = false; }
+function startApp() {
+  $("#login").hidden = true; $("#app").hidden = false;
+  refreshAll(true);
+  timers = [setInterval(() => refreshAll(false), 20000), setInterval(() => refreshAll(true), 300000)];
+}
+$("#login").addEventListener("submit", async e => {
+  e.preventDefault(); $("#err").textContent = "";
+  try {
+    await signIn($("#em").value.trim(), $("#pw").value);
+    try { if ($("#rm").checked) localStorage.setItem("rt", refreshTok); else localStorage.removeItem("rt"); } catch (x) {}
+    $("#pw").value = ""; startApp();
+  } catch (x) {
+    const m = x.message;
+    $("#err").textContent = /INVALID|EMAIL|PASSWORD|CREDENTIAL/.test(m) ? "Email ose fjalëkalim i gabuar." : "Hyrja dështoi: " + m;
+  }
+});
+$("#logout").onclick = () => { idToken = ""; refreshTok = ""; try { localStorage.removeItem("rt"); } catch (e) {} showLogin(); };
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  range = +b.dataset.r;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  refreshAll(true);
+});
+
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if (refreshTok) { refreshId().then(ok => ok ? startApp() : showLogin()); } else { showLogin(); }
+</script>
+</body>
+</html>
